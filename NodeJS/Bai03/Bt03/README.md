@@ -9,7 +9,7 @@ có thể mở bằng bất kỳ trình soạn thảo nào hỗ trợ UTF-8 (VS 
 Sublime Text...) mà không bị lỗi font tiếng Việt.
 
 ==================================================
-GIẢI THÍCH  CHI TIẾT TỪNG DÒNG LỆNH
+GIẢI THÍCH CÁC DÒNG LỆNH
 ==================================================
 
 1. KHAI BÁO VÀ IMPORT MODULE
