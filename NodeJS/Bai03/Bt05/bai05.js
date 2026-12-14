@@ -2,7 +2,7 @@
 // Kết nối MongoDB, thao tác trên collection "students" của Bài 4
 const { MongoClient } = require('mongodb');
 
-const uri        = 'mongodb://127.0.0.1:27017';
+const uri        = 'mongodb://localhost:27017';
 const dbName     = 'qlsv';
 const collectionName = 'students';
 
@@ -10,7 +10,7 @@ async function main() {
   const client = new MongoClient(uri);
   try {
     await client.connect();
-    console.log('✅ Kết nối MongoDB thành công!');
+    console.log(' Kết nối MongoDB thành công!');
 
     const db       = client.db(dbName);
     const students = db.collection(collectionName);
@@ -21,14 +21,14 @@ async function main() {
     // ---------------------------------------------------------------
     const filter = { diem: { $gte: 7 } };
 
-    console.log('\n📋 DANH SÁCH SINH VIÊN CÓ ĐIỂM >= 7 (giảm dần theo điểm):');
+    console.log('\n DANH SÁCH SINH VIÊN CÓ ĐIỂM >= 7 (giảm dần theo điểm):');
     const listFiltered = await students
       .find(filter)
       .sort({ diem: -1 })
       .toArray();
 
     if (listFiltered.length === 0) {
-      console.log('⚠️  Không có sinh viên nào có điểm >= 7');
+      console.log('  Không có sinh viên nào có điểm >= 7');
     } else {
       console.table(
         listFiltered.map(sv => ({
@@ -45,7 +45,7 @@ async function main() {
     const masvCanCapNhat = 'SV001';
     const diemMoi        = 9.5;
 
-    console.log(`\n🔄 Cập nhật điểm cho sinh viên "${masvCanCapNhat}" thành ${diemMoi}...`);
+    console.log(`\n Cập nhật điểm cho sinh viên "${masvCanCapNhat}" thành ${diemMoi}...`);
 
     const updateResult = await students.updateOne(
       { masv: masvCanCapNhat },
@@ -53,10 +53,10 @@ async function main() {
     );
 
     if (updateResult.matchedCount === 0) {
-      console.log(`❌ Không tìm thấy sinh viên có masv = ${masvCanCapNhat}`);
+      console.log(` Không tìm thấy sinh viên có masv = ${masvCanCapNhat}`);
     } else {
       console.log(
-        `✅ Cập nhật thành công! matchedCount=${updateResult.matchedCount}, ` +
+        ` Cập nhật thành công! matchedCount=${updateResult.matchedCount}, ` +
         `modifiedCount=${updateResult.modifiedCount}`
       );
     }
@@ -64,7 +64,7 @@ async function main() {
     // ---------------------------------------------------------------
     // 3. Hiển thị lại thông tin sau cập nhật để kiểm tra
     // ---------------------------------------------------------------
-    console.log(`\n📌 THÔNG TIN SINH VIÊN "${masvCanCapNhat}" SAU CẬP NHẬT:`);
+    console.log(`\n THÔNG TIN SINH VIÊN "${masvCanCapNhat}" SAU CẬP NHẬT:`);
     const svSauCapNhat = await students.findOne({ masv: masvCanCapNhat });
     console.log(svSauCapNhat);
 
@@ -83,10 +83,10 @@ async function main() {
     );
 
   } catch (err) {
-    console.error('❌ Lỗi:', err);
+    console.error(' Lỗi:', err);
   } finally {
     await client.close();
-    console.log('\n🔌 Đã đóng kết nối MongoDB');
+    console.log('\n Đã đóng kết nối MongoDB');
   }
 }
 
