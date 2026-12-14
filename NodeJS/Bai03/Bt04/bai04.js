@@ -4,7 +4,7 @@
 const { MongoClient } = require('mongodb');
 
 // Chuỗi kết nối MongoDB chạy trên máy local
-const uri = 'mongodb://127.0.0.1:27017';
+const uri = 'mongodb://localhost:27017';
 const client = new MongoClient(uri);
 
 async function main() {
