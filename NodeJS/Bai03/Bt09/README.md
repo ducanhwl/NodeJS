@@ -3,8 +3,6 @@
 
 ##  Mô tả chi tiết từng dòng code
 
-Phần này giải thích **từng dòng** trong file `bai09.js`.
-
 ###  Phần khai báo và cấu hình
 
 ```javascript
