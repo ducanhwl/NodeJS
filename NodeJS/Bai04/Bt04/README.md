@@ -112,7 +112,7 @@ Sau khi đồng ý, sinh viên bị xoá khỏi danh sách, thống kê được
 
 Sau khi build xong, Render cung cấp URL công khai dạng:
 
-**https://bt04-express.onrender.com**
+https://nodejs-1q45.onrender.com/students
 
 <img width="1542" height="833" alt="image" src="https://github.com/user-attachments/assets/638d6438-178b-4f19-9997-0a10f268d182" />
 
