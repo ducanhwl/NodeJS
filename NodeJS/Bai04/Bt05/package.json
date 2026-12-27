@@ -1,0 +1,18 @@
+{
+  "name": "bt05-library",
+  "version": "1.0.0",
+  "description": "Website quản lý thư viện - Express MVC (Bài 05)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-ejs-layouts": "^2.5.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

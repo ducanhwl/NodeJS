@@ -1,0 +1,50 @@
+<div class="page-head">
+  <div>
+    <h1>Danh sách sách</h1>
+    <p class="muted">Tổng cộng: <strong><%= total %></strong> quyển sách</p>
+  </div>
+  <a class="btn btn-primary" href="/books/new">+ Thêm sách mới</a>
+</div>
+
+<form class="search-bar" method="GET" action="/books">
+  <input
+    type="text"
+    name="q"
+    value="<%= q %>"
+    placeholder="Tìm theo mã, tên sách, tác giả, thể loại, năm..."
+  />
+  <button class="btn btn-secondary" type="submit"> Tìm kiếm</button>
+  <% if (q) { %>
+    <a class="btn btn-ghost" href="/books">✕ Xóa bộ lọc</a>
+  <% } %>
+</form>
+
+<% if (!books.length) { %>
+  <div class="empty-state">
+    <p>Không tìm thấy sách phù hợp với từ khóa <strong>"<%= q %>"</strong>.</p>
+    <a class="btn btn-primary" href="/books">Xem tất cả sách</a>
+  </div>
+<% } else { %>
+  <div class="book-grid">
+    <% books.forEach(book => { %>
+      <article class="book-card">
+        <div class="book-cover">
+          <span class="book-id"><%= book.id %></span>
+        </div>
+        <div class="book-info">
+          <h3 class="book-title"><%= book.title %></h3>
+          <p class="book-author"><%= book.author %></p>
+          <div class="book-meta">
+            <span class="tag"><%= book.genre %></span>
+            <span class="muted"><%= book.year %></span>
+          </div>
+          <p class="book-qty">Còn: <strong><%= book.quantity %></strong> cuốn</p>
+          <div class="book-actions">
+            <a class="btn btn-sm" href="/books/<%= book.id %>">Chi tiết</a>
+            <a class="btn btn-sm" href="/books/<%= book.id %>/edit">Sửa</a>
+          </div>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } %>

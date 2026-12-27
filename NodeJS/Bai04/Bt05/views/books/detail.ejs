@@ -1,0 +1,29 @@
+<a class="back-link" href="/books">← Quay lại danh sách</a>
+
+<div class="detail-card">
+  <div class="detail-cover">
+    <span class="detail-id"><%= book.id %></span>
+  </div>
+  <div class="detail-info">
+    <h1><%= book.title %></h1>
+    <p class="detail-author">Tác giả: <strong><%= book.author %></strong></p>
+
+    <dl class="detail-meta">
+      <div><dt>Mã sách</dt><dd><%= book.id %></dd></div>
+      <div><dt>Thể loại</dt><dd><%= book.genre %></dd></div>
+      <div><dt>Năm xuất bản</dt><dd><%= book.year %></dd></div>
+      <div><dt>Số lượng</dt><dd><%= book.quantity %> cuốn</dd></div>
+    </dl>
+
+    <div class="detail-actions">
+      <a class="btn btn-primary" href="/books/<%= book.id %>/edit">✏️ Sửa sách</a>
+      <form
+        method="POST"
+        action="/books/<%= book.id %>/delete"
+        onsubmit="return confirm('Bạn có chắc muốn xóa sách này?');"
+      >
+        <button class="btn btn-danger" type="submit">🗑 Xóa sách</button>
+      </form>
+    </div>
+  </div>
+</div>

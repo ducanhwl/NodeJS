@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> · Thư Viện Sách</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/books">
+        <span class="logo-icon">📚</span>
+        <span>Thư Viện Sách</span>
+      </a>
+      <nav class="nav">
+        <a href="/books">Danh sách</a>
+        <a href="/books/new">Thêm sách</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <%- body %>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <%= new Date().getFullYear() %> Thư Viện Sách — Bài tập 05 (Express MVC)</p>
+    </div>
+  </footer>
+</body>
+</html>

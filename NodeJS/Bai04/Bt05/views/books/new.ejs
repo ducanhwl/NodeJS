@@ -1,0 +1,44 @@
+<a class="back-link" href="/books">← Quay lại danh sách</a>
+<h1>Thêm sách mới</h1>
+
+<% if (errors.length) { %>
+  <div class="alert alert-error">
+    <ul>
+      <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<form class="form-card" method="POST" action="/books">
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="id">Mã sách *</label>
+      <input type="text" id="id" name="id" value="<%= values.id || '' %>" placeholder="VD: B013" required />
+      <small>Định dạng: B + ít nhất 3 chữ số</small>
+    </div>
+    <div class="form-group">
+      <label for="title">Tên sách *</label>
+      <input type="text" id="title" name="title" value="<%= values.title || '' %>" required />
+    </div>
+    <div class="form-group">
+      <label for="author">Tác giả *</label>
+      <input type="text" id="author" name="author" value="<%= values.author || '' %>" required />
+    </div>
+    <div class="form-group">
+      <label for="genre">Thể loại *</label>
+      <input type="text" id="genre" name="genre" value="<%= values.genre || '' %>" required />
+    </div>
+    <div class="form-group">
+      <label for="year">Năm xuất bản *</label>
+      <input type="number" id="year" name="year" value="<%= values.year || '' %>" required />
+    </div>
+    <div class="form-group">
+      <label for="quantity">Số lượng *</label>
+      <input type="number" id="quantity" name="quantity" value="<%= values.quantity || '' %>" required />
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">💾 Lưu sách</button>
+    <a class="btn btn-ghost" href="/books">Hủy</a>
+  </div>
+</form>
