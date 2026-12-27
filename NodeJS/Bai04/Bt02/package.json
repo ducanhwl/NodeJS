@@ -1,0 +1,14 @@
+{
+  "name": "bt02",
+  "version": "1.0.0",
+  "description": "Bt02 – Express product app (full search + filter)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
