@@ -104,35 +104,22 @@ Sau khi đồng ý, sinh viên bị xoá khỏi danh sách, thống kê được
 | Start Command | `npm start` |
 | Plan | Free |
 
-5. Nhấn **Create Web Service** và chờ build.
+ Nhấn **Create Web Service** và chờ build.
+ 
+<img width="1516" height="526" alt="image" src="https://github.com/user-attachments/assets/e519eaf5-983d-4c48-b420-52ddf6435c6c" />
 
-![Cấu hình Render](images/13-render-config.png)
-
-### 5.3. Kết quả deploy
+###  Kết quả deploy
 
 Sau khi build xong, Render cung cấp URL công khai dạng:
 
 **https://bt04-express.onrender.com**
 
-![Ứng dụng đã chạy trên Render](images/14-render-live.png)
+<img width="1542" height="833" alt="image" src="https://github.com/user-attachments/assets/638d6438-178b-4f19-9997-0a10f268d182" />
+
 
 Chức năng trên môi trường deploy hoạt động giống hệt localhost: thêm, sửa, xoá, xem chi tiết, tính điểm và xếp loại.
 
-![Kết quả tính điểm trên Render](images/15-render-result.png)
-
-### 5.4. Cập nhật ứng dụng qua GitHub
-
-Sau khi sửa mã nguồn ở máy cá nhân:
-
-```bash
-git add .
-git commit -m "Cập nhật giao diện danh sách sinh viên"
-git push origin main
-```
-
-Render tự động phát hiện commit mới, build lại và deploy lại không cần thao tác gì thêm. Đây là minh chứng cho yêu cầu *"thực hiện ít nhất một lần cập nhật ứng dụng trên hosting thông qua việc cập nhật mã nguồn GitHub"*.
-
-![Render tự động redeploy](images/16-render-redeploy.png)
+<img width="1920" height="1043" alt="{A12DE5F1-5321-4CDE-B51D-AB32BF6CDD78}" src="https://github.com/user-attachments/assets/51d59c17-34ba-46a9-9ac0-0e85c850227e" />
 
 
 ##  Tính năng và luồng xử lý
