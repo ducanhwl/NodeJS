@@ -1,0 +1,16 @@
+{
+  "name": "bt03-express",
+  "version": "1.0.0",
+  "description": "Bài tập 03 - Xây dựng web với Express Framework",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
