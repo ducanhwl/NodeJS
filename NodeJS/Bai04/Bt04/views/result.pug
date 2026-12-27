@@ -1,0 +1,28 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    title= title
+    link(rel="stylesheet", href="/style.css")
+  body
+    .container
+      h1 Kết quả học tập
+      p
+        strong Họ tên:
+        |  #{fullName}
+      p
+        strong Điểm thường xuyên:
+        |  #{regular}
+      p
+        strong Điểm giữa kỳ:
+        |  #{midterm}
+      p
+        strong Điểm cuối kỳ:
+        |  #{final}
+      p
+        strong Điểm trung bình:
+        |  #{average}
+      p
+        strong Xếp loại:
+        |  #{classification}
+      a(href="/") ← Nhập lại

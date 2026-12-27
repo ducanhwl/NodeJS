@@ -1,0 +1,59 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title
+    link(rel="stylesheet", href="/style.css")
+  body
+    .container.wide
+      h1 Danh sách sinh viên
+      if flash
+        .flash= flash
+
+      .stats
+        .stat
+          span.label Tổng số
+          span.value= stats.total
+        .stat
+          span.label ĐTB lớp
+          span.value= stats.averageOfClass
+        each val, key in stats.byClass
+          .stat
+            span.label= key
+            span.value= val
+
+      .actions
+        a.btn.primary(href="/students/new") + Thêm sinh viên
+
+      if students.length === 0
+        p.empty Chưa có sinh viên nào. Hãy thêm mới.
+      else
+        table
+          thead
+            tr
+              th #
+              th Họ tên
+              th TX (20%)
+              th GK (30%)
+              th CK (50%)
+              th ĐTB
+              th Xếp loại
+              th Hành động
+          tbody
+            each s in students
+              tr
+                td= s.id
+                td
+                  a(href=`/students/${s.id}`)= s.fullName
+                td= s.regular
+                td= s.midterm
+                td= s.final
+                td
+                  strong= s.averageText
+                td
+                  span.badge(class=`badge-${s.classification.toLowerCase().replace(/\s/g, '-')}`)= s.classification
+                td.row-actions
+                  a.btn.small(href=`/students/${s.id}/edit`) Sửa
+                  form.inline(action=`/students/${s.id}/delete`, method="post", onsubmit="return confirm('Bạn có chắc muốn xoá sinh viên này?');")
+                    button.btn.small.danger(type="submit") Xoá

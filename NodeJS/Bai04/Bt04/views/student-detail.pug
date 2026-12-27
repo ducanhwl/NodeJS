@@ -1,0 +1,32 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title
+    link(rel="stylesheet", href="/style.css")
+  body
+    .container
+      h1= student.fullName
+      table.info
+        tr
+          th Điểm thường xuyên (20%)
+          td= student.regular
+        tr
+          th Điểm giữa kỳ (30%)
+          td= student.midterm
+        tr
+          th Điểm cuối kỳ (50%)
+          td= student.final
+        tr
+          th Điểm trung bình
+          td
+            strong= student.averageText
+        tr
+          th Xếp loại
+          td= student.classification
+      .form-actions
+        a.btn.primary(href=`/students/${student.id}/edit`) Sửa
+        form.inline(action=`/students/${student.id}/delete`, method="post", onsubmit="return confirm('Bạn có chắc muốn xoá sinh viên này?');")
+          button.btn.danger(type="submit") Xoá
+        a.btn(href="/students") ← Về danh sách

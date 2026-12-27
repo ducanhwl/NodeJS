@@ -1,0 +1,12 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    title= title
+    link(rel="stylesheet", href="/style.css")
+  body
+    .container
+      h1= title
+      p Mã lỗi: #{status}
+      p= message
+      a(href="/students") Về danh sách

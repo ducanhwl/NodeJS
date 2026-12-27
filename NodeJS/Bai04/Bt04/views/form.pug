@@ -1,0 +1,31 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title
+    link(rel="stylesheet", href="/style.css")
+  body
+    .container
+      h1 Tính điểm học tập
+      p Nhập họ tên và ba điểm thành phần (thang điểm 10). Điểm trung bình theo trọng số 20% – 30% – 50%.
+
+      if errors && errors.length
+        ul.errors
+          each err in errors
+            li= err.msg
+
+      form(action="/", method="post")
+        .field
+          label(for="fullName") Họ và tên
+          input#fullName(type="text", name="fullName", value=old.fullName || '', placeholder="Nguyễn Văn A")
+        .field
+          label(for="regular") Điểm thường xuyên (20%)
+          input#regular(type="number", name="regular", step="0.1", min="0", max="10", value=old.regular || '')
+        .field
+          label(for="midterm") Điểm giữa kỳ (30%)
+          input#midterm(type="number", name="midterm", step="0.1", min="0", max="10", value=old.midterm || '')
+        .field
+          label(for="final") Điểm cuối kỳ (50%)
+          input#final(type="number", name="final", step="0.1", min="0", max="10", value=old.final || '')
+        button(type="submit") Tính điểm
