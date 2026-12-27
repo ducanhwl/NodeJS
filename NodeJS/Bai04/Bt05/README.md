@@ -1,4 +1,4 @@
-# 📚 BT05 — Website Quản lý Thư viện (Express MVC)
+#  BT05 — Website Quản lý Thư viện (Express MVC)
 
 Bài tập 05 môn **Lập trình Node.js** — Xây dựng web với Express Framework theo mô hình **MVC**.
 
