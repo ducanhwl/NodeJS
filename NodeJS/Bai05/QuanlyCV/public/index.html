@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuanlyCV – Quản lý công việc cá nhân</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 24px 0;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.25);
+  }
+  .header .container { display: flex; justify-content: space-between; align-items: center; }
+  .header h1 { font-size: 24px; font-weight: 700; }
+  .header p { font-size: 14px; opacity: 0.9; }
+  .header-right { text-align: right; font-size: 13px; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  main { padding: 30px 0; }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .card h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .form-grid .full { grid-column: 1 / -1; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    transition: all 0.15s;
+    background: white;
+    color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: #f3f4f6; color: var(--text); }
+  .btn-secondary:hover { background: #e5e7eb; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #059669; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .filters {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filters select { width: auto; min-width: 160px; }
+  .filters .spacer { flex: 1; }
+  .count-badge {
+    background: var(--primary);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .task-list { display: grid; gap: 12px; }
+  .task-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    border-left: 4px solid var(--muted);
+    transition: all 0.2s;
+  }
+  .task-card:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .task-card.priority-high { border-left-color: var(--danger); }
+  .task-card.priority-medium { border-left-color: var(--warning); }
+  .task-card.priority-low { border-left-color: var(--success); }
+  .task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .task-title { font-size: 16px; font-weight: 600; }
+  .task-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .badge-priority-high { background: #fee2e2; color: #991b1b; }
+  .badge-priority-medium { background: #fef3c7; color: #92400e; }
+  .badge-priority-low { background: #d1fae5; color: #065f46; }
+  .badge-status-pending { background: #fef3c7; color: #92400e; }
+  .badge-status-in_progress { background: #dbeafe; color: #1e40af; }
+  .badge-status-completed { background: #d1fae5; color: #065f46; }
+  .task-desc { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .task-due { font-size: 13px; color: var(--muted); }
+  .task-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .empty .icon { font-size: 48px; margin-bottom: 12px; }
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+  }
+  .modal.show { display: flex; }
+  .modal-content {
+    background: white;
+    border-radius: var(--radius);
+    padding: 24px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal-content h2 { margin-bottom: 16px; }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--text);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 2000;
+    max-width: 360px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+  .loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+  }
+  .spinner {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .header .container { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .header-right { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <div>
+      <h1>📋 QuanlyCV</h1>
+      <p>Quản lý công việc cá nhân</p>
+    </div>
+    <div class="header-right">
+      <div>RESTful API · Node.js + MongoDB</div>
+      <div id="apiStatus">Đang kiểm tra...</div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- FORM TẠO CÔNG VIỆC -->
+  <section class="card">
+    <h2>➕ Thêm công việc mới</h2>
+    <form id="createForm">
+      <div class="form-grid">
+        <input name="title" placeholder="Tiêu đề *" required maxlength="200">
+        <input name="dueDate" type="datetime-local" required>
+        <select name="priority">
+          <option value="low">Ưu tiên: Thấp</option>
+          <option value="medium" selected>Ưu tiên: Trung bình</option>
+          <option value="high">Ưu tiên: Cao</option>
+        </select>
+        <select name="status">
+          <option value="pending" selected>Trạng thái: Chờ xử lý</option>
+          <option value="in_progress">Trạng thái: Đang làm</option>
+          <option value="completed">Trạng thái: Hoàn thành</option>
+        </select>
+        <textarea name="description" class="full" placeholder="Mô tả (không bắt buộc)" maxlength="1000"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" id="createBtn">➕ Thêm công việc</button>
+    </form>
+  </section>
+
+  <!-- BỘ LỌC -->
+  <section class="filters">
+    <select id="filterStatus">
+      <option value="">Tất cả trạng thái</option>
+      <option value="pending">Chờ xử lý</option>
+      <option value="in_progress">Đang làm</option>
+      <option value="completed">Hoàn thành</option>
+    </select>
+    <select id="filterPriority">
+      <option value="">Tất cả ưu tiên</option>
+      <option value="low">Thấp</option>
+      <option value="medium">Trung bình</option>
+      <option value="high">Cao</option>
+    </select>
+    <button id="refreshBtn" class="btn btn-secondary">🔄 Tải lại</button>
+    <div class="spacer"></div>
+    <span class="count-badge" id="taskCount">0 công việc</span>
+  </section>
+
+  <!-- DANH SÁCH CÔNG VIỆC -->
+  <section id="taskList" class="task-list"></section>
+
+</main>
+
+<!-- MODAL SỬA -->
+<div id="editModal" class="modal">
+  <div class="modal-content">
+    <h2>✏️ Sửa công việc</h2>
+    <form id="editForm">
+      <input type="hidden" id="editId">
+      <input id="editTitle" placeholder="Tiêu đề" required maxlength="200" style="margin-bottom: 10px;">
+      <input id="editDueDate" type="datetime-local" required style="margin-bottom: 10px;">
+      <select id="editPriority" style="margin-bottom: 10px;">
+        <option value="low">Ưu tiên: Thấp</option>
+        <option value="medium">Ưu tiên: Trung bình</option>
+        <option value="high">Ưu tiên: Cao</option>
+      </select>
+      <select id="editStatus" style="margin-bottom: 10px;">
+        <option value="pending">Trạng thái: Chờ xử lý</option>
+        <option value="in_progress">Trạng thái: Đang làm</option>
+        <option value="completed">Trạng thái: Hoàn thành</option>
+      </select>
+      <textarea id="editDescription" placeholder="Mô tả" maxlength="1000"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Hủy</button>
+        <button type="submit" class="btn btn-primary">💾 Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script>
+const API = '/api/tasks';
+
+let state = {
+  tasks: [],
+  filters: { status: '', priority: '' }
+};
+
+// ============================================
+// API CALLS
+// ============================================
+async function api(url, options = {}) {
+  const res = await fetch(url, options);
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    data = { message: 'Phản hồi không hợp lệ từ server' };
+  }
+  if (!res.ok) {
+    const err = new Error(data.message || `Lỗi ${res.status}`);
+    err.status = res.status;
+    err.errors = data.errors;
+    throw err;
+  }
+  return data;
+}
+
+async function loadTasks() {
+  const params = new URLSearchParams();
+  if (state.filters.status) params.set('status', state.filters.status);
+  if (state.filters.priority) params.set('priority', state.filters.priority);
+  const url = params.toString() ? `${API}?${params}` : API;
+
+  document.getElementById('taskList').innerHTML =
+    '<div class="loading"><div class="spinner"></div><p style="margin-top:10px">Đang tải...</p></div>';
+
+  try {
+    const res = await api(url);
+    state.tasks = res.data || [];
+    render();
+  } catch (err) {
+    document.getElementById('taskList').innerHTML =
+      `<div class="empty"><div class="icon">⚠️</div><p>${err.message}</p></div>`;
+    toast(err.message, 'error');
+  }
+}
+
+async function createTask(payload) {
+  return api(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+async function updateTask(id, payload) {
+  return api(`${API}/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
+async function deleteTask(id) {
+  return api(`${API}/${id}`, { method: 'DELETE' });
+}
+
+// ============================================
+// RENDER
+// ============================================
+const PRIORITY_LABEL = { low: 'Thấp', medium: 'Trung bình', high: 'Cao' };
+const STATUS_LABEL = { pending: 'Chờ xử lý', in_progress: 'Đang làm', completed: 'Hoàn thành' };
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleString('vi-VN', {
+    day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  });
+}
+
+function toLocalDatetime(iso) {
+  const d = new Date(iso);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function render() {
+  const list = document.getElementById('taskList');
+  document.getElementById('taskCount').textContent = `${state.tasks.length} công việc`;
+
+  if (state.tasks.length === 0) {
+    list.innerHTML = `<div class="empty">
+      <div class="icon">📭</div>
+      <p>Chưa có công việc nào</p>
+      <p style="font-size:13px;margin-top:8px">Hãy thêm công việc đầu tiên ở form phía trên</p>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = state.tasks.map(t => `
+    <div class="task-card priority-${t.priority}">
+      <div class="task-header">
+        <div class="task-title">${escapeHtml(t.title)}</div>
+      </div>
+      <div class="task-meta">
+        <span class="badge badge-priority-${t.priority}">🎯 ${PRIORITY_LABEL[t.priority]}</span>
+        <span class="badge badge-status-${t.status}">📌 ${STATUS_LABEL[t.status]}</span>
+      </div>
+      ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ''}
+      <div class="task-due">🕐 Hạn: ${fmtDate(t.dueDate)}</div>
+      <div class="task-actions">
+        ${t.status !== 'completed'
+          ? `<button class="btn btn-success btn-sm" onclick="completeTask('${t._id}')">✅ Hoàn thành</button>`
+          : `<button class="btn btn-secondary btn-sm" onclick="reopenTask('${t._id}')">↩️ Mở lại</button>`}
+        <button class="btn btn-secondary btn-sm" onclick='openEditModal(${JSON.stringify(t)})'>✏️ Sửa</button>
+        <button class="btn btn-danger btn-sm" onclick="removeTask('${t._id}')">🗑️ Xóa</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ============================================
+// ACTIONS
+// ============================================
+async function completeTask(id) {
+  try {
+    await updateTask(id, { status: 'completed' });
+    toast('Đã đánh dấu hoàn thành', 'success');
+    await loadTasks();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function reopenTask(id) {
+  try {
+    await updateTask(id, { status: 'pending' });
+    toast('Đã mở lại công việc', 'success');
+    await loadTasks();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function removeTask(id) {
+  if (!confirm('Bạn có chắc muốn xóa công việc này?')) return;
+  try {
+    await deleteTask(id);
+    toast('Đã xóa công việc', 'success');
+    await loadTasks();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+// ============================================
+// EVENTS
+// ============================================
+document.getElementById('createForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('createBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang tạo...';
+
+  const fd = new FormData(e.target);
+  const payload = {
+    title: fd.get('title').trim(),
+    description: fd.get('description').trim(),
+    dueDate: new Date(fd.get('dueDate')).toISOString(),
+    priority: fd.get('priority'),
+    status: fd.get('status')
+  };
+
+  try {
+    await createTask(payload);
+    toast('Tạo công việc thành công', 'success');
+    e.target.reset();
+    await loadTasks();
+  } catch (err) {
+    const msg = err.errors?.join(' · ') || err.message;
+    toast(msg, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '➕ Thêm công việc';
+  }
+});
+
+document.getElementById('filterStatus').addEventListener('change', (e) => {
+  state.filters.status = e.target.value;
+  loadTasks();
+});
+
+document.getElementById('filterPriority').addEventListener('change', (e) => {
+  state.filters.priority = e.target.value;
+  loadTasks();
+});
+
+document.getElementById('refreshBtn').addEventListener('click', loadTasks);
+
+// ============================================
+// EDIT MODAL
+// ============================================
+function openEditModal(task) {
+  document.getElementById('editId').value = task._id;
+  document.getElementById('editTitle').value = task.title;
+  document.getElementById('editDueDate').value = toLocalDatetime(task.dueDate);
+  document.getElementById('editPriority').value = task.priority;
+  document.getElementById('editStatus').value = task.status;
+  document.getElementById('editDescription').value = task.description || '';
+  document.getElementById('editModal').classList.add('show');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('show');
+}
+
+document.getElementById('editForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('editId').value;
+  const payload = {
+    title: document.getElementById('editTitle').value.trim(),
+    description: document.getElementById('editDescription').value.trim(),
+    dueDate: new Date(document.getElementById('editDueDate').value).toISOString(),
+    priority: document.getElementById('editPriority').value,
+    status: document.getElementById('editStatus').value
+  };
+  try {
+    await updateTask(id, payload);
+    toast('Cập nhật thành công', 'success');
+    closeEditModal();
+    await loadTasks();
+  } catch (err) {
+    const msg = err.errors?.join(' · ') || err.message;
+    toast(msg, 'error');
+  }
+});
+
+document.getElementById('editModal').addEventListener('click', (e) => {
+  if (e.target.id === 'editModal') closeEditModal();
+});
+
+// ============================================
+// TOAST
+// ============================================
+let toastTimer;
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast'; }, 3000);
+}
+
+// ============================================
+// HEALTH CHECK
+// ============================================
+async function checkHealth() {
+  const el = document.getElementById('apiStatus');
+  try {
+    const res = await fetch('/health');
+    if (res.ok) {
+      el.textContent = '✅ API đang hoạt động';
+      el.style.color = '#10b981';
+    } else {
+      throw new Error();
+    }
+  } catch {
+    el.textContent = '❌ API không phản hồi';
+    el.style.color = '#ef4444';
+  }
+}
+
+// ============================================
+// INIT
+// ============================================
+checkHealth();
+loadTasks();
+</script>
+</body>
+</html>
