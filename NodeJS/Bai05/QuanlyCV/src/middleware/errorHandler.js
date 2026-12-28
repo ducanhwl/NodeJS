@@ -1,5 +1,10 @@
 const errorHandler = (err, req, res, next) => {
-  console.error(err);
+  // Log gọn trên production, chi tiết trên development
+  if (process.env.NODE_ENV !== 'production') {
+    console.error(err);
+  } else {
+    console.error(`[${err.statusCode || 500}] ${err.message}`);
+  }
 
   // JSON không hợp lệ
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
@@ -36,6 +41,7 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
+  // Mặc định
   res.status(err.statusCode || 500).json({
     success: false,
     message: err.message || 'Lỗi máy chủ nội bộ'
