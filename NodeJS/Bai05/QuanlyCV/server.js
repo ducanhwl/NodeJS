@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   await connectDB();
 
-  const server = app.listen(PORT, () => {
+  const server = app.listen(PORT,'0.0.0.0', () => {
     console.log(`🚀 Server đang chạy tại http://localhost:${PORT}`);
     console.log(`📚 API: http://localhost:${PORT}/api/tasks`);
   });
