@@ -1,1 +1,1203 @@
+# QuanlyCV – RESTful API Quản lý công việc cá nhân
 
+> **Bài 5:** Xây dựng ứng dụng web hướng máy chủ  
+> **Sinh viên:** *Nguyễn Văn A* – *MSV: 20xxxxxx*  
+> **Lớp:** *CNTT Kxx*  
+> **Giảng viên hướng dẫn:** *ThS. Nguyễn Văn B*
+
+---
+
+## Mục lục
+
+1. [Giới thiệu](#1-giới-thiệu)
+2. [Công nghệ sử dụng](#2-công-nghệ-sử-dụng)
+3. [Cấu trúc thư mục](#3-cấu-trúc-thư-mục)
+4. [Danh sách API](#4-danh-sách-api)
+5. [Mô hình dữ liệu](#5-mô-hình-dữ-liệu)
+6. [Thực hiện trên máy cá nhân (localhost)](#6-thực-hiện-trên-máy-cá-nhân-localhost)
+7. [Kiểm thử API bằng Postman](#7-kiểm-thử-api-bằng-postman)
+8. [Triển khai trên free host](#8-triển-khai-trên-free-host)
+9. [Đường link ứng dụng đã triển khai](#9-đường-link-ứng-dụng-đã-triển-khai)
+10. [Ghi chú và xử lý lỗi thường gặp](#10-ghi-chú-và-xử-lý-lỗi-thường-gặp)
+
+---
+
+## 1. Giới thiệu
+
+**QuanlyCV** là hệ thống RESTful API quản lý công việc cá nhân hằng ngày, xây dựng bằng **Node.js + Express + MongoDB**.
+
+Mỗi công việc (task) gồm các thông tin:
+
+| Trường | Kiểu | Mô tả | Bắt buộc |
+|---|---|---|---|
+| `title` | String | Tiêu đề công việc (≤ 200 ký tự) | ✅ |
+| `description` | String | Mô tả chi tiết (≤ 1000 ký tự) | ❌ |
+| `dueDate` | Date | Thời hạn hoàn thành | ✅ |
+| `priority` | Enum | Mức độ ưu tiên: `low`, `medium`, `high` | ❌ (mặc định `medium`) |
+| `status` | Enum | Trạng thái: `pending`, `in_progress`, `completed` | ❌ (mặc định `pending`) |
+
+Hệ thống cung cấp đầy đủ CRUD (Create – Read – Update – Delete) và các bộ lọc theo `status`, `priority`. Dữ liệu được trao đổi dưới dạng **JSON**, sử dụng **mã HTTP chuẩn**: `200`, `201`, `400`, `404`, `500`.
+
+---
+
+## 2. Công nghệ sử dụng
+
+| Thành phần | Công nghệ | Phiên bản |
+|---|---|---|
+| Runtime | Node.js | ≥ 18 |
+| Web framework | Express | ^4.21.2 |
+| Database | MongoDB | Local hoặc Atlas M0 Free |
+| ODM | Mongoose | ^8.9.5 |
+| Env loader | dotenv | ^16.4.7 |
+| CORS | cors | ^2.8.5 |
+| Logger | morgan | ^1.10.0 |
+| Dev tool | nodemon | ^3.1.9 |
+| API testing | Postman | Mới nhất |
+| Deploy | Render | Free tier |
+
+---
+
+## 3. Cấu trúc thư mục
+
+```text
+NodeJS/
+└── Bai05/
+    └── QuanlyCV/
+        ├── src/
+        │   ├── config/
+        │   │   └── db.js                    # Kết nối MongoDB
+        │   ├── controllers/
+        │   │   └── taskController.js        # Xử lý logic CRUD + filter
+        │   ├── middleware/
+        │   │   ├── asyncHandler.js          # Bắt lỗi async
+        │   │   └── errorHandler.js          # Xử lý lỗi tập trung → HTTP code
+        │   ├── models/
+        │   │   └── Task.js                  # Schema + validation
+        │   ├── routes/
+        │   │   └── taskRoutes.js            # Định nghĩa endpoint
+        │   └── app.js                       # Khởi tạo Express app
+        ├── postman/
+        │   └── QuanlyCV.postman_collection.json
+        ├── docs/
+        │   └── screenshots/                 # Ảnh chụp các bước chạy
+        ├── .env.example
+        ├── .gitignore
+        ├── package.json
+        ├── server.js                         # Entry point
+        └── README.md
+```
+
+---
+
+## 4. Danh sách API
+
+Base URL local: `http://localhost:5000`
+
+| # | Method | Endpoint | Chức năng | Thành công |
+|---|---|---|---|---|
+| 1 | GET | `/api/tasks` | Lấy danh sách công việc | 200 |
+| 2 | GET | `/api/tasks/:id` | Xem chi tiết công việc | 200 |
+| 3 | POST | `/api/tasks` | Thêm công việc mới | 201 |
+| 4 | PUT | `/api/tasks/:id` | Cập nhật công việc | 200 |
+| 5 | DELETE | `/api/tasks/:id` | Xóa công việc | 200 |
+| 6 | GET | `/api/tasks?status=completed` | Lọc việc đã hoàn thành | 200 |
+| 7 | GET | `/api/tasks?priority=high` | Lọc việc ưu tiên cao | 200 |
+| 8 | GET | `/api/tasks?status=pending&priority=high` | Lọc kết hợp | 200 |
+| 9 | GET | `/health` | Health check | 200 |
+
+### 4.1. Mã HTTP sử dụng
+
+| Mã | Ý nghĩa | Khi nào trả |
+|---|---|---|
+| **200** | OK | GET / PUT / DELETE thành công |
+| **201** | Created | POST thành công |
+| **400** | Bad Request | Thiếu trường bắt buộc, sai enum, sai định dạng ID, JSON lỗi cú pháp |
+| **404** | Not Found | ID không tồn tại, route không tồn tại |
+| **500** | Internal Server Error | Lỗi DB, lỗi không xác định |
+
+### 4.2. Request body mẫu – POST
+
+```json
+{
+  "title": "Học NodeJS",
+  "description": "Làm bài tập REST API",
+  "dueDate": "2026-12-31T17:00:00.000Z",
+  "priority": "high",
+  "status": "pending"
+}
+```
+
+### 4.3. Response mẫu – POST thành công (201)
+
+```json
+{
+  "success": true,
+  "message": "Tạo công việc thành công",
+  "data": {
+    "_id": "675e1a2b3c4d5e6f7a8b9c0d",
+    "title": "Học NodeJS",
+    "description": "Làm bài tập REST API",
+    "dueDate": "2026-12-31T17:00:00.000Z",
+    "priority": "high",
+    "status": "pending",
+    "createdAt": "2026-12-28T08:00:00.000Z",
+    "updatedAt": "2026-12-28T08:00:00.000Z"
+  }
+}
+```
+
+### 4.4. Response mẫu – GET danh sách (200)
+
+```json
+{
+  "success": true,
+  "count": 2,
+  "data": [
+    {
+      "_id": "675e1a2b3c4d5e6f7a8b9c0d",
+      "title": "Học NodeJS",
+      "priority": "high",
+      "status": "pending",
+      "dueDate": "2026-12-31T17:00:00.000Z",
+      "createdAt": "2026-12-28T08:00:00.000Z",
+      "updatedAt": "2026-12-28T08:00:00.000Z"
+    }
+  ]
+}
+```
+
+### 4.5. Response lỗi – thiếu `title` (400)
+
+```json
+{
+  "success": false,
+  "message": "Dữ liệu không hợp lệ",
+  "errors": [
+    "Tiêu đề là bắt buộc"
+  ]
+}
+```
+
+### 4.6. Response lỗi – ID sai định dạng (400)
+
+```json
+{
+  "success": false,
+  "message": "ID công việc không hợp lệ"
+}
+```
+
+### 4.7. Response lỗi – không tìm thấy (404)
+
+```json
+{
+  "success": false,
+  "message": "Không tìm thấy công việc"
+}
+```
+
+### 4.8. Response lỗi – server (500)
+
+```json
+{
+  "success": false,
+  "message": "Lỗi máy chủ nội bộ"
+}
+```
+
+---
+
+## 5. Mô hình dữ liệu
+
+### 5.1. Schema Mongoose
+
+```js
+const taskSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: [true, 'Tiêu đề là bắt buộc'],
+      trim: true,
+      maxlength: [200, 'Tiêu đề không được vượt quá 200 ký tự']
+    },
+    description: {
+      type: String,
+      trim: true,
+      maxlength: [1000, 'Mô tả không được vượt quá 1000 ký tự'],
+      default: ''
+    },
+    dueDate: {
+      type: Date,
+      required: [true, 'Thời hạn là bắt buộc']
+    },
+    priority: {
+      type: String,
+      enum: {
+        values: ['low', 'medium', 'high'],
+        message: 'Mức độ ưu tiên chỉ nhận: low, medium, high'
+      },
+      default: 'medium'
+    },
+    status: {
+      type: String,
+      enum: {
+        values: ['pending', 'in_progress', 'completed'],
+        message: 'Trạng thái chỉ nhận: pending, in_progress, completed'
+      },
+      default: 'pending'
+    }
+  },
+  { timestamps: true, versionKey: false }
+);
+```
+
+### 5.2. Collection trong MongoDB
+
+- **Database:** `quanlycv`
+- **Collection:** `tasks`
+- **Index:** `{ status: 1, priority: 1 }` (tăng tốc truy vấn lọc)
+
+---
+
+## 6. Thực hiện trên máy cá nhân (localhost)
+
+> **Mục 1 của yêu cầu README:** Mô tả các lệnh thực hiện, ảnh chạy các bước và kết quả cuối cùng trên máy cá nhân.
+
+### 6.1. Yêu cầu môi trường
+
+- Node.js ≥ 18 ([tải tại đây](https://nodejs.org))
+- MongoDB local ([tải tại đây](https://www.mongodb.com/try/download/community)) **hoặc** MongoDB Atlas
+- Git
+- Postman (để kiểm thử API)
+
+Kiểm tra phiên bản:
+
+```bash
+node -v      # v18.x hoặc cao hơn
+npm -v       # 9.x hoặc cao hơn
+mongod --version
+```
+
+📸 **Ảnh:** `docs/screenshots/00-node-version.png`
+
+---
+
+### 6.2. Lấy mã nguồn
+
+```bash
+git clone https://github.com/<username>/NodeJS.git
+cd NodeJS/Bai05/QuanlyCV
+```
+
+📸 **Ảnh:** `docs/screenshots/01-git-clone.png`
+
+---
+
+### 6.3. Cài đặt dependencies
+
+```bash
+npm install
+```
+
+Kết quả mong đợi:
+
+```text
+added 89 packages, and audited 90 packages in 5s
+found 0 vulnerabilities
+```
+
+📸 **Ảnh:** `docs/screenshots/02-npm-install.png`
+
+---
+
+### 6.4. Cấu hình biến môi trường
+
+```bash
+cp .env.example .env
+```
+
+Mở `.env` và điền:
+
+```env
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/quanlycv
+NODE_ENV=development
+```
+
+> Nếu dùng **MongoDB Atlas**, thay `MONGODB_URI` bằng connection string Atlas:
+> ```env
+> MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/quanlycv?retryWrites=true&w=majority
+> ```
+
+📸 **Ảnh:** `docs/screenshots/03-env-config.png`
+
+---
+
+### 6.5. Khởi động MongoDB local
+
+**Windows** (chạy dưới quyền Administrator):
+
+```powershell
+net start MongoDB
+```
+
+**macOS** (nếu cài bằng Homebrew):
+
+```bash
+brew services start mongodb-community
+```
+
+**Linux**:
+
+```bash
+sudo systemctl start mongod
+```
+
+Kiểm tra MongoDB đang chạy:
+
+```bash
+mongosh --eval "db.runCommand({ ping: 1 })"
+```
+
+Kết quả mong đợi:
+
+```text
+{ ok: 1 }
+```
+
+📸 **Ảnh:** `docs/screenshots/04-mongodb-running.png`
+
+---
+
+### 6.6. Chạy server
+
+```bash
+npm run dev
+```
+
+Kết quả mong đợi trên terminal:
+
+```text
+✅ MongoDB Connected: 127.0.0.1
+🚀 Server đang chạy tại http://localhost:5000
+📚 API: http://localhost:5000/api/tasks
+```
+
+📸 **Ảnh:** `docs/screenshots/05-npm-run-dev.png`
+
+---
+
+### 6.7. Kiểm tra server hoạt động
+
+Mở **terminal thứ hai**:
+
+```bash
+curl http://localhost:5000/health
+```
+
+Kết quả:
+
+```json
+{"ok":true,"message":"API đang hoạt động"}
+```
+
+📸 **Ảnh:** `docs/screenshots/06-health-check.png`
+
+---
+
+### 6.8. Thao tác CRUD nhanh bằng curl
+
+#### 6.8.1. Xem danh sách (rỗng ban đầu)
+
+```bash
+curl -s http://localhost:5000/api/tasks | jq
+```
+
+```json
+{"success":true,"count":0,"data":[]}
+```
+
+📸 **Ảnh:** `docs/screenshots/07-get-all-empty.png`
+
+---
+
+#### 6.8.2. Tạo công việc (POST → 201)
+
+```bash
+curl -X POST http://localhost:5000/api/tasks \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Học NodeJS",
+    "description": "Làm bài tập REST API",
+    "dueDate": "2026-12-31T17:00:00.000Z",
+    "priority": "high",
+    "status": "pending"
+  }' | jq
+```
+
+Kết quả:
+
+```json
+{
+  "success": true,
+  "message": "Tạo công việc thành công",
+  "data": {
+    "_id": "675e1a2b3c4d5e6f7a8b9c0d",
+    "title": "Học NodeJS",
+    "priority": "high",
+    "status": "pending",
+    ...
+  }
+}
+```
+
+> **Lưu `_id`** để dùng cho các bước sau.
+
+📸 **Ảnh:** `docs/screenshots/08-post-create.png`
+
+---
+
+#### 6.8.3. Xem chi tiết theo ID (GET → 200)
+
+```bash
+curl -s http://localhost:5000/api/tasks/675e1a2b3c4d5e6f7a8b9c0d | jq
+```
+
+📸 **Ảnh:** `docs/screenshots/09-get-by-id.png`
+
+---
+
+#### 6.8.4. Lọc công việc đã hoàn thành
+
+```bash
+curl -s "http://localhost:5000/api/tasks?status=completed" | jq
+```
+
+📸 **Ảnh:** `docs/screenshots/10-filter-completed.png`
+
+---
+
+#### 6.8.5. Lọc công việc ưu tiên cao
+
+```bash
+curl -s "http://localhost:5000/api/tasks?priority=high" | jq
+```
+
+📸 **Ảnh:** `docs/screenshots/11-filter-high.png`
+
+---
+
+#### 6.8.6. Cập nhật công việc (PUT → 200)
+
+```bash
+curl -X PUT http://localhost:5000/api/tasks/675e1a2b3c4d5e6f7a8b9c0d \
+  -H "Content-Type: application/json" \
+  -d '{"status":"completed"}' | jq
+```
+
+Kết quả:
+
+```json
+{
+  "success": true,
+  "message": "Cập nhật công việc thành công",
+  "data": {
+    "_id": "675e1a2b3c4d5e6f7a8b9c0d",
+    "status": "completed",
+    ...
+  }
+}
+```
+
+📸 **Ảnh:** `docs/screenshots/12-put-update.png`
+
+---
+
+#### 6.8.7. Xóa công việc (DELETE → 200)
+
+```bash
+curl -X DELETE http://localhost:5000/api/tasks/675e1a2b3c4d5e6f7a8b9c0d | jq
+```
+
+📸 **Ảnh:** `docs/screenshots/13-delete.png`
+
+---
+
+#### 6.8.8. Kiểm tra sau khi xóa (GET → 404)
+
+```bash
+curl -i http://localhost:5000/api/tasks/675e1a2b3c4d5e6f7a8b9c0d
+```
+
+Kết quả:
+
+```text
+HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+
+{"success":false,"message":"Không tìm thấy công việc"}
+```
+
+📸 **Ảnh:** `docs/screenshots/14-after-delete-404.png`
+
+---
+
+### 6.9. Test trường hợp dữ liệu không hợp lệ
+
+#### 6.9.1. Thiếu `title` → 400
+
+```bash
+curl -i -X POST http://localhost:5000/api/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"description":"Thiếu tiêu đề"}'
+```
+
+```text
+HTTP/1.1 400 Bad Request
+
+{"success":false,"message":"Dữ liệu không hợp lệ","errors":["Tiêu đề là bắt buộc","Thời hạn là bắt buộc"]}
+```
+
+📸 **Ảnh:** `docs/screenshots/15-post-400-missing-title.png`
+
+---
+
+#### 6.9.2. `priority` sai enum → 400
+
+```bash
+curl -i -X POST http://localhost:5000/api/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title":"X","dueDate":"2026-12-31T17:00:00.000Z","priority":"urgent"}'
+```
+
+```text
+HTTP/1.1 400 Bad Request
+
+{"success":false,"message":"Dữ liệu không hợp lệ","errors":["Mức độ ưu tiên chỉ nhận: low, medium, high"]}
+```
+
+📸 **Ảnh:** `docs/screenshots/16-post-400-invalid-priority.png`
+
+---
+
+#### 6.9.3. `status` sai enum → 400
+
+```bash
+curl -i -X POST http://localhost:5000/api/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title":"X","dueDate":"2026-12-31T17:00:00.000Z","status":"done"}'
+```
+
+```text
+HTTP/1.1 400 Bad Request
+
+{"success":false,"message":"Dữ liệu không hợp lệ","errors":["Trạng thái chỉ nhận: pending, in_progress, completed"]}
+```
+
+📸 **Ảnh:** `docs/screenshots/17-post-400-invalid-status.png`
+
+---
+
+#### 6.9.4. ID sai định dạng → 400
+
+```bash
+curl -i http://localhost:5000/api/tasks/abc
+```
+
+```text
+HTTP/1.1 400 Bad Request
+
+{"success":false,"message":"ID công việc không hợp lệ"}
+```
+
+📸 **Ảnh:** `docs/screenshots/18-get-400-bad-id.png`
+
+---
+
+#### 6.9.5. JSON lỗi cú pháp → 400
+
+```bash
+curl -i -X POST http://localhost:5000/api/tasks \
+  -H "Content-Type: application/json" \
+  -d '{title: "Thiếu nháy"}'
+```
+
+```text
+HTTP/1.1 400 Bad Request
+
+{"success":false,"message":"JSON không hợp lệ"}
+```
+
+📸 **Ảnh:** `docs/screenshots/19-post-400-malformed-json.png`
+
+---
+
+#### 6.9.6. Route không tồn tại → 404
+
+```bash
+curl -i http://localhost:5000/api/unknown
+```
+
+```text
+HTTP/1.1 404 Not Found
+
+{"success":false,"message":"Không tìm thấy route: GET /api/unknown"}
+```
+
+📸 **Ảnh:** `docs/screenshots/20-get-404-route.png`
+
+---
+
+### 6.10. Kết quả cuối cùng trên localhost
+
+Sau khi hoàn thành tất cả bước, kết quả trên máy cá nhân:
+
+- ✅ MongoDB kết nối thành công
+- ✅ Server chạy ổn định tại `http://localhost:5000`
+- ✅ Tất cả 9 API hoạt động đúng theo thiết kế
+- ✅ Mã HTTP trả đúng: 200 / 201 / 400 / 404
+- ✅ Dữ liệu lưu bền trong MongoDB, kiểm chứng bằng `mongosh`:
+
+```bash
+mongosh
+> use quanlycv
+> db.tasks.find().pretty()
+```
+
+```json
+{
+  "_id": ObjectId("675e1a2b3c4d5e6f7a8b9c0d"),
+  "title": "Học NodeJS",
+  "description": "Làm bài tập REST API",
+  "dueDate": ISODate("2026-12-31T17:00:00.000Z"),
+  "priority": "high",
+  "status": "completed",
+  "createdAt": ISODate("2026-12-28T08:00:00.000Z"),
+  "updatedAt": ISODate("2026-12-28T08:15:00.000Z")
+}
+```
+
+📸 **Ảnh:** `docs/screenshots/21-mongodb-data.png`
+
+---
+
+### 6.11. Script kiểm thử tự động trên PowerShell
+
+Tạo file `scripts/smoke-test.ps1` và chạy để kiểm tra toàn bộ 13 case chỉ với 1 lệnh.
+
+```powershell
+cd NodeJS\Bai05\QuanlyCV
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\scripts\smoke-test.ps1
+```
+
+Kết quả mong đợi:
+
+```text
+OK   GET all                 -> 200
+OK   POST thieu title        -> 400
+OK   POST hop le             -> 201
+OK   GET by id               -> 200
+OK   PUT                     -> 200
+OK   Filter completed        -> 200
+OK   Filter high             -> 200
+OK   DELETE                  -> 200
+OK   GET sau xoa             -> 404
+OK   Route sai               -> 404
+```
+
+📸 **Ảnh:** `docs/screenshots/22-smoke-test.png`
+
+---
+
+## 7. Kiểm thử API bằng Postman
+
+### 7.1. Import collection
+
+1. Mở Postman.
+2. **Import** → chọn file `postman/QuanlyCV.postman_collection.json`.
+3. Collection `QuanlyCV - Task API` xuất hiện với 13 request.
+
+📸 **Ảnh:** `docs/screenshots/23-postman-import.png`
+
+### 7.2. Kiểm tra biến collection
+
+| Biến | Giá trị mặc định |
+|---|---|
+| `baseUrl` | `http://localhost:5000` |
+| `taskId` | *(tự động điền sau request POST hợp lệ)* |
+
+📸 **Ảnh:** `docs/screenshots/24-postman-variables.png`
+
+### 7.3. Chạy Collection Runner
+
+Chuột phải collection → **Run collection** → **Run QuanlyCV - Task API**.
+
+Kết quả mong đợi: **13/13 passed** (tất cả màu xanh).
+
+📸 **Ảnh:** `docs/screenshots/25-postman-collection-run.png`
+
+### 7.4. Bảng test case chi tiết
+
+| # | Method | Endpoint | Dữ liệu | Kết quả mong đợi |
+|---|---|---|---|---|
+| 1 | GET | `/api/tasks` | Không | 200, `data` là mảng |
+| 2 | GET | `/api/tasks?status=completed` | Không | 200, mọi task đều `completed` |
+| 3 | GET | `/api/tasks?priority=high` | Không | 200, mọi task đều `high` |
+| 4 | GET | `/api/tasks?status=invalid` | Không | 400 |
+| 5 | GET | `/api/tasks?priority=urgent` | Không | 400 |
+| 6 | POST | `/api/tasks` | Hợp lệ | 201, trả `_id` |
+| 7 | POST | `/api/tasks` | Thiếu `title` | 400 |
+| 8 | GET | `/api/tasks/:id` | ID hợp lệ | 200 |
+| 9 | GET | `/api/tasks/abc` | ID sai | 400 |
+| 10 | PUT | `/api/tasks/:id` | `{"status":"completed"}` | 200 |
+| 11 | PUT | `/api/tasks/:id` | `{"priority":"urgent"}` | 400 |
+| 12 | DELETE | `/api/tasks/:id` | ID hợp lệ | 200 |
+| 13 | GET | `/api/tasks/:id` sau xóa | ID đã xóa | 404 |
+
+### 7.5. Ảnh minh họa Postman từng request
+
+📸 **Ảnh POST thành công (201):** `docs/screenshots/26-postman-post-201.png`  
+📸 **Ảnh POST thiếu title (400):** `docs/screenshots/27-postman-post-400.png`  
+📸 **Ảnh GET filter completed:** `docs/screenshots/28-postman-filter-completed.png`  
+📸 **Ảnh GET filter high:** `docs/screenshots/29-postman-filter-high.png`  
+📸 **Ảnh PUT cập nhật:** `docs/screenshots/30-postman-put.png`  
+📸 **Ảnh DELETE:** `docs/screenshots/31-postman-delete.png`  
+
+---
+
+## 8. Triển khai trên free host
+
+> **Mục 2 của yêu cầu README:** Mô tả cách triển khai trên free host và đường link ứng dụng đã triển khai thành công.
+
+### 8.1. Chuẩn bị cơ sở dữ liệu MongoDB Atlas (miễn phí)
+
+**Bước 1 – Đăng ký tài khoản**
+
+Truy cập [https://www.mongodb.com/cloud/atlas/register](https://www.mongodb.com/cloud/atlas/register), đăng ký bằng Google hoặc email.
+
+**Bước 2 – Tạo cluster miễn phí**
+
+- Chọn **Build a Database** → **M0 Free** → chọn nhà cung cấp (AWS/GCP/Azure) → chọn region gần Việt Nam (Singapore) → **Create**.
+
+📸 **Ảnh:** `docs/screenshots/32-atlas-create-cluster.png`
+
+**Bước 3 – Tạo user database**
+
+- Vào **Database Access** → **Add New Database User**.
+- Username: `quanlycv_user`
+- Password: *(đặt mật khẩu mạnh, ví dụ `QuanlyCV@2026`)*
+- Role: **Atlas admin** hoặc **Read and write to any database**.
+- Bấm **Add User**.
+
+📸 **Ảnh:** `docs/screenshots/33-atlas-create-user.png`
+
+**Bước 4 – Whitelist IP**
+
+- Vào **Network Access** → **Add IP Address** → chọn **Allow Access from Anywhere** (`0.0.0.0/0`) → **Confirm**.
+
+> Vì Render dùng IP động nên cần mở `0.0.0.0/0` để deploy thành công.
+
+📸 **Ảnh:** `docs/screenshots/34-atlas-network-access.png`
+
+**Bước 5 – Lấy connection string**
+
+- Vào **Database** → **Connect** → **Drivers** → chọn **Node.js**.
+- Copy connection string:
+
+```text
+mongodb+srv://quanlycv_user:<password>@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
+```
+
+- Thay `<password>` bằng mật khẩu đã đặt và thêm tên database `quanlycv`:
+
+```text
+mongodb+srv://quanlycv_user:QuanlyCV@2026@cluster0.xxxxx.mongodb.net/quanlycv?retryWrites=true&w=majority
+```
+
+> **Lưu ý:** Nếu mật khẩu có ký tự đặc biệt như `@`, `#`, `%` thì phải **URL-encode** (ví dụ `@` → `%40`).
+
+📸 **Ảnh:** `docs/screenshots/35-atlas-connection-string.png`
+
+---
+
+### 8.2. Chuẩn bị mã nguồn để deploy
+
+**Bước 1 – Thêm `.gitignore`**
+
+Đảm bảo `.gitignore` có:
+
+```gitignore
+node_modules/
+.env
+.DS_Store
+*.log
+```
+
+**Bước 2 – Thêm script `start` vào `package.json`**
+
+```json
+"scripts": {
+  "start": "node server.js",
+  "dev": "nodemon server.js"
+}
+```
+
+**Bước 3 – Đảm bảo đọc PORT từ môi trường**
+
+Trong `server.js`:
+
+```js
+const PORT = process.env.PORT || 5000;
+```
+
+**Bước 4 – Đảm bảo có health check**
+
+Trong `src/app.js`:
+
+```js
+app.get('/health', (req, res) => {
+  res.status(200).json({ ok: true, message: 'API đang hoạt động' });
+});
+```
+
+**Bước 5 – Push code lên GitHub**
+
+```bash
+cd NodeJS/Bai05/QuanlyCV
+git init
+git add .
+git commit -m "Hoàn thành Bài 5 - QuanlyCV REST API"
+git branch -M main
+git remote add origin https://github.com/<username>/NodeJS.git
+git push -u origin main
+```
+
+📸 **Ảnh:** `docs/screenshots/36-github-push.png`
+
+---
+
+### 8.3. Deploy lên Render (miễn phí)
+
+**Bước 1 – Đăng ký Render**
+
+Truy cập [https://render.com](https://render.com) → **Get Started** → đăng ký bằng GitHub.
+
+📸 **Ảnh:** `docs/screenshots/37-render-signup.png`
+
+**Bước 2 – Tạo Web Service**
+
+- Dashboard Render → **New +** → **Web Service**.
+- Chọn **Build and deploy from a Git repository**.
+- Kết nối repo `NodeJS` trên GitHub.
+
+📸 **Ảnh:** `docs/screenshots/38-render-new-service.png`
+
+**Bước 3 – Cấu hình service**
+
+| Trường | Giá trị |
+|---|---|
+| **Name** | `quanlycv` |
+| **Region** | Singapore |
+| **Branch** | `main` |
+| **Root Directory** | `Bai05/QuanlyCV` |
+| **Runtime** | `Node` |
+| **Build Command** | `npm install` |
+| **Start Command** | `npm start` |
+| **Instance Type** | `Free` |
+| **Health Check Path** | `/health` |
+
+📸 **Ảnh:** `docs/screenshots/39-render-config.png`
+
+**Bước 4 – Thêm Environment Variables**
+
+Trong tab **Environment** của Render:
+
+| Key | Value |
+|---|---|
+| `MONGODB_URI` | `mongodb+srv://quanlycv_user:QuanlyCV@2026@cluster0.xxxxx.mongodb.net/quanlycv?retryWrites=true&w=majority` |
+| `NODE_ENV` | `production` |
+
+> **Không cần đặt `PORT`** – Render tự cấp và truyền qua biến môi trường.
+
+📸 **Ảnh:** `docs/screenshots/40-render-env.png`
+
+**Bước 5 – Deploy**
+
+- Bấm **Create Web Service**.
+- Render bắt đầu build. Chờ 2–5 phút.
+
+Log build thành công:
+
+```text
+==> Building...
+==> Running 'npm install'
+added 89 packages
+==> Running 'npm start'
+✅ MongoDB Connected: cluster0-shard-00-00.xxxxx.mongodb.net
+🚀 Server đang chạy tại http://0.0.0.0:10000
+==> Your service is live 🎉
+```
+
+📸 **Ảnh:** `docs/screenshots/41-render-deploy-success.png`
+
+**Bước 6 – Kiểm tra service đã live**
+
+```bash
+curl https://quanlycv.onrender.com/health
+```
+
+Kết quả:
+
+```json
+{"ok":true,"message":"API đang hoạt động"}
+```
+
+📸 **Ảnh:** `docs/screenshots/42-render-health-check.png`
+
+---
+
+### 8.4. Kiểm thử API trên môi trường production
+
+**Bước 1 – Cập nhật biến `baseUrl` trong Postman**
+
+Mở collection → tab **Variables** → đổi:
+
+```text
+baseUrl = https://quanlycv.onrender.com
+```
+
+📸 **Ảnh:** `docs/screenshots/43-postman-prod-variable.png`
+
+**Bước 2 – Chạy Collection Runner**
+
+Chạy lại 13 test cases → **13/13 passed**.
+
+📸 **Ảnh:** `docs/screenshots/44-postman-prod-run.png`
+
+**Bước 3 – Test nhanh bằng curl trên production**
+
+```bash
+# Tạo task
+curl -X POST https://quanlycv.onrender.com/api/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Test production","dueDate":"2026-12-31T17:00:00.000Z","priority":"high"}'
+
+# Xem danh sách
+curl https://quanlycv.onrender.com/api/tasks
+
+# Lọc
+curl "https://quanlycv.onrender.com/api/tasks?priority=high"
+```
+
+📸 **Ảnh:** `docs/screenshots/45-prod-curl-test.png`
+
+---
+
+### 8.5. Lưu ý khi dùng Render Free tier
+
+| Đặc điểm | Chi tiết |
+|---|---|
+| **Ngủ tự động** | Service ngủ sau ~15 phút không có request |
+| **Thời gian đánh thức** | Request đầu tiên sau khi ngủ mất 30–50 giây |
+| **Giới hạn băng thông** | 100 GB/tháng |
+| **Giới hạn build** | 500 phút/tháng |
+| **HTTPS** | Tự động cấp, miễn phí |
+| **Custom domain** | Hỗ trợ (không bắt buộc) |
+
+**Cách đánh thức service trước khi test:**
+
+```bash
+curl https://quanlycv.onrender.com/health
+# Chờ 30-50 giây
+# Rồi test API bình thường
+```
+
+Hoặc dùng cron-job.org (miễn phí) ping `/health` mỗi 14 phút để service không ngủ.
+
+---
+
+### 8.6. Các free host thay thế
+
+Nếu Render gặp vấn đề, có thể dùng:
+
+| Host | Ưu điểm | Nhược điểm |
+|---|---|---|
+| **Railway** | Deploy nhanh, UI đẹp | Hết credit $5/tháng là dừng |
+| **Fly.io** | Không ngủ, có 3 VM free | Cần thẻ tín dụng để verify |
+| **Cyclic.sh** | Không cần thẻ, deploy nhanh | Giới hạn 10k request/tháng |
+| **Vercel** | Free, tích hợp Git tốt | Chủ yếu cho frontend, serverless function giới hạn 10s |
+
+---
+
+## 9. Đường link ứng dụng đã triển khai
+
+> **⚠️ QUAN TRỌNG:** Sau khi deploy thành công, bạn **phải thay** `<ten-service>` bằng tên service Render thực tế của mình và **xóa ghi chú này**.
+
+### 9.1. Link API
+
+| Mục đích | URL |
+|---|---|
+| **Base URL** | `https://quanlycv.onrender.com` |
+| **Health check** | `https://quanlycv.onrender.com/health` |
+| **Danh sách task** | `https://quanlycv.onrender.com/api/tasks` |
+| **Lọc completed** | `https://quanlycv.onrender.com/api/tasks?status=completed` |
+| **Lọc priority high** | `https://quanlycv.onrender.com/api/tasks?priority=high` |
+
+### 9.2. Thông tin deploy
+
+| Mục | Giá trị |
+|---|---|
+| **Free host** | Render |
+| **Service name** | `quanlycv` |
+| **Region** | Singapore |
+| **Ngày deploy** | 28/12/2026 |
+| **Trạng thái** | ✅ Live |
+| **Database** | MongoDB Atlas M0 Free (Singapore) |
+| **Repo GitHub** | `https://github.com/<username>/NodeJS` |
+
+### 9.3. Kiểm chứng deploy thành công
+
+📸 **Ảnh:** `docs/screenshots/46-final-prod-test.png`
+
+---
+
+## 10. Ghi chú và xử lý lỗi thường gặp
+
+### 10.1. Lỗi kết nối MongoDB
+
+| Lỗi | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| `MongooseServerSelectionError` | Chưa whitelist IP Atlas | Network Access → `0.0.0.0/0` |
+| `Authentication failed` | Sai user/password | Kiểm tra lại Database Access |
+| `Cannot connect to MongoDB` | Sai `MONGODB_URI` | Kiểm tra tên database trong URI |
+| `ECONNREFUSED 127.0.0.1:27017` | MongoDB local chưa chạy | `net start MongoDB` (Windows) |
+
+### 10.2. Lỗi khi gọi API
+
+| Lỗi | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| `Cannot GET /` | Chưa định nghĩa route `/` | Đây là bình thường – dùng `/api/tasks` |
+| 400 "Tiêu đề là bắt buộc" | Thiếu `title` | Thêm `title` vào body |
+| 400 "Thời hạn là bắt buộc" | Thiếu `dueDate` | Thêm `dueDate` dạng ISO 8601 |
+| 400 "ID công việc không hợp lệ" | ID không phải 24 ký tự hex | Copy đúng `_id` từ response POST |
+| 404 "Không tìm thấy công việc" | Task đã bị xóa | Tạo task mới bằng POST |
+| 400 "JSON không hợp lệ" | Body sai cú pháp JSON | Kiểm tra dấu phẩy, dấu nháy |
+| 500 Internal Error | Lỗi DB hoặc bug | Xem log server |
+
+### 10.3. Lỗi deploy Render
+
+| Lỗi | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| `Cannot find module` | Sai Root Directory | Đặt `Bai05/QuanlyCV` |
+| `npm: command not found` | Runtime không phải Node | Chọn `Node` |
+| `Port already in use` | Đặt cứng PORT | Dùng `process.env.PORT \|\| 5000` |
+| `MongoNetworkError` | Chưa whitelist IP | Network Access → `0.0.0.0/0` |
+| Build chậm > 5 phút | Free tier giới hạn | Đợi hoặc retry |
+
+### 10.4. Lỗi PowerShell
+
+| Lỗi | Cách xử lý |
+|---|---|
+| `Invoke-WebRequest` hỏi `Uri:` | Truyền URL: `iwr "http://localhost:5000/api/tasks"` |
+| `curl` không hoạt động | Dùng `curl.exe` hoặc `irm` |
+| URL có `?` bị lỗi | Bọc URL trong dấu `"` |
+| `irm` ném lỗi 4xx | Dùng `try/catch` hoặc `iwr -SkipHttpErrorCheck` |
+| Không chạy được `.ps1` | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` |
+
+---
+
+## Phụ lục A – Biến môi trường
+
+| Biến | Local | Production (Render) |
+|---|---|---|
+| `PORT` | `5000` | *(Render tự cấp)* |
+| `MONGODB_URI` | `mongodb://127.0.0.1:27017/quanlycv` | `mongodb+srv://...@cluster0.xxxxx.mongodb.net/quanlycv?...` |
+| `NODE_ENV` | `development` | `production` |
+
+## Phụ lục B – Danh sách ảnh cần chụp
+
+| STT | Tên file | Nội dung |
+|---|---|---|
+| 00 | `00-node-version.png` | Kiểm tra phiên bản Node |
+| 01 | `01-git-clone.png` | Clone repo |
+| 02 | `02-npm-install.png` | Cài dependencies |
+| 03 | `03-env-config.png` | Cấu hình `.env` |
+| 04 | `04-mongodb-running.png` | MongoDB đang chạy |
+| 05 | `05-npm-run-dev.png` | Server chạy local |
+| 06 | `06-health-check.png` | Health check 200 |
+| 07 | `07-get-all-empty.png` | GET danh sách ban đầu |
+| 08 | `08-post-create.png` | POST tạo thành công 201 |
+| 09 | `09-get-by-id.png` | GET theo ID |
+| 10 | `10-filter-completed.png` | Lọc completed |
+| 11 | `11-filter-high.png` | Lọc priority high |
+| 12 | `12-put-update.png` | PUT cập nhật |
+| 13 | `13-delete.png` | DELETE thành công |
+| 14 | `14-after-delete-404.png` | GET sau xóa → 404 |
+| 15 | `15-post-400-missing-title.png` | POST thiếu title → 400 |
+| 16 | `16-post-400-invalid-priority.png` | priority sai → 400 |
+| 17 | `17-post-400-invalid-status.png` | status sai → 400 |
+| 18 | `18-get-400-bad-id.png` | ID sai định dạng → 400 |
+| 19 | `19-post-400-malformed-json.png` | JSON lỗi → 400 |
+| 20 | `20-get-404-route.png` | Route sai → 404 |
+| 21 | `21-mongodb-data.png` | Dữ liệu trong MongoDB |
+| 22 | `22-smoke-test.png` | Script test tự động |
+| 23 | `23-postman-import.png` | Import collection |
+| 24 | `24-postman-variables.png` | Biến collection |
+| 25 | `25-postman-collection-run.png` | Collection Runner 13/13 |
+| 26 | `26-postman-post-201.png` | Postman POST 201 |
+| 27 | `27-postman-post-400.png` | Postman POST 400 |
+| 28 | `28-postman-filter-completed.png` | Postman lọc completed |
+| 29 | `29-postman-filter-high.png` | Postman lọc high |
+| 30 | `30-postman-put.png` | Postman PUT |
+| 31 | `31-postman-delete.png` | Postman DELETE |
+| 32 | `32-atlas-create-cluster.png` | Tạo cluster Atlas |
+| 33 | `33-atlas-create-user.png` | Tạo user Atlas |
+| 34 | `34-atlas-network-access.png` | Whitelist IP |
+| 35 | `35-atlas-connection-string.png` | Connection string |
+| 36 | `36-github-push.png` | Push GitHub |
+| 37 | `37-render-signup.png` | Đăng ký Render |
+| 38 | `38-render-new-service.png` | Tạo Web Service |
+| 39 | `39-render-config.png` | Cấu hình Render |
+| 40 | `40-render-env.png` | Env variables |
+| 41 | `41-render-deploy-success.png` | Deploy thành công |
+| 42 | `42-render-health-check.png` | Health check production |
+| 43 | `43-postman-prod-variable.png` | Đổi baseUrl production |
+| 44 | `44-postman-prod-run.png` | Collection Runner production |
+| 45 | `45-prod-curl-test.png` | curl test production |
+| 46 | `46-final-prod-test.png` | Kết quả cuối cùng |
+
+## Phụ lục C – Lệnh nhanh
+
+```bash
+# Local
+npm install                  # Cài dependencies
+cp .env.example .env         # Tạo file env
+npm run dev                  # Chạy server (nodemon)
+npm start                    # Chạy server (production)
+
+# Deploy
+git add .
+git commit -m "Update"
+git push origin main         # Render tự động deploy
+
+# Test nhanh
+curl http://localhost:5000/health
+curl http://localhost:5000/api/tasks
+```
+
+---
+
+## Thông tin liên hệ
+
+| | |
+|---|---|
+| **Họ tên** | Nguyễn Văn A |
+| **MSSV** | 20xxxxxx |
+| **Email** | nguyenvana@example.com |
+| **GitHub** | https://github.com/nguyenvana |
+| **Ngày hoàn thành** | 28/12/2026 |
+
+---
+
+*README này được viết cho mục đích nộp bài tập – Bài 5: Xây dựng ứng dụng web hướng máy chủ.*
