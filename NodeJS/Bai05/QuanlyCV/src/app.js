@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
+const path = require('path');
 
 const taskRoutes = require('./routes/taskRoutes');
 const errorHandler = require('./middleware/errorHandler');
@@ -16,13 +17,26 @@ if (process.env.NODE_ENV !== 'test') {
 }
 
 // ============================================
-// ROUTE TRANG CHỦ – thông tin API
+// GIAO DIỆN WEB – phục vụ file tĩnh
 // ============================================
-app.get('/', (req, res) => {
+app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// ============================================
+// HEALTH CHECK – cho Render
+// ============================================
+app.get('/health', (req, res) => {
+  res.status(200).json({ ok: true, message: 'API đang hoạt động' });
+});
+
+// ============================================
+// THÔNG TIN API (JSON)
+// ============================================
+app.get('/api', (req, res) => {
   res.status(200).json({
     success: true,
     message: 'QuanlyCV REST API đang hoạt động',
     version: '1.0.0',
+    ui: 'Truy cập / để mở giao diện web',
     endpoints: {
       health: 'GET /health',
       getAllTasks: 'GET /api/tasks',
@@ -37,16 +51,6 @@ app.get('/', (req, res) => {
 });
 
 // ============================================
-// HEALTH CHECK – dùng cho Render
-// ============================================
-app.get('/health', (req, res) => {
-  res.status(200).json({
-    ok: true,
-    message: 'API đang hoạt động'
-  });
-});
-
-// ============================================
 // ROUTES API
 // ============================================
 app.use('/api/tasks', taskRoutes);
@@ -55,9 +59,7 @@ app.use('/api/tasks', taskRoutes);
 // 404 – route không tồn tại
 // ============================================
 app.use((req, res, next) => {
-  const error = new Error(
-    `Không tìm thấy route: ${req.method} ${req.originalUrl}`
-  );
+  const error = new Error(`Không tìm thấy route: ${req.method} ${req.originalUrl}`);
   error.statusCode = 404;
   next(error);
 });
