@@ -57,11 +57,8 @@ Kết quả:
 📚 API: http://localhost:5000/api/tasks
 ```
 
-![Cài dependencies](docs/screenshots/02-npm-install.png)
+<img width="433" height="86" alt="{B3CE8F50-7212-4F75-B590-399E199AC30A}" src="https://github.com/user-attachments/assets/0d092630-321c-43db-9231-8a3007350abd" />
 
-![Cấu hình .env](docs/screenshots/03-env-config.png)
-
-![Chạy server local](docs/screenshots/05-npm-run-dev.png)
 
 ### 4.2. Mở giao diện web
 
@@ -90,9 +87,9 @@ http://localhost:5000/
 
 **Kết quả:** toast xanh *"Tạo công việc thành công"*, card mới xuất hiện đầu danh sách, badge số lượng tăng.
 
-![Form thêm công việc](docs/screenshots/07-ui-create-form.png)
+<img width="1288" height="794" alt="image" src="https://github.com/user-attachments/assets/61e312b5-42a1-4dc1-a739-c6f2fb10b901" />
 
-![Tạo thành công](docs/screenshots/08-ui-created.png)
+<img width="1621" height="864" alt="{E57531F3-AD4F-4F9E-97D0-345D82666041}" src="https://github.com/user-attachments/assets/96925270-ac3c-4fda-8f0e-707edc8c5a1c" />
 
 ---
 
@@ -106,9 +103,11 @@ http://localhost:5000/
 
 **Lọc kết hợp:** chọn cả 2 dropdown → API gọi `/api/tasks?status=...&priority=...`.
 
-![Lọc theo trạng thái](docs/screenshots/09-ui-filter-status.png)
+<img width="1217" height="352" alt="image" src="https://github.com/user-attachments/assets/559f28bc-aeee-45b8-a8b0-c87e19003acb" />
+Lọc theo trạng thái
 
-![Lọc theo ưu tiên](docs/screenshots/10-ui-filter-priority.png)
+<img width="1151" height="380" alt="{C0E42C7F-9455-45A0-8306-520010328524}" src="https://github.com/user-attachments/assets/261c6d13-dc7b-40f9-850c-f351928fc973" />
+Lọc theo ưu tiên
 
 ---
 
@@ -118,7 +117,9 @@ http://localhost:5000/
 
 Bấm ** Hoàn thành** trên card → trạng thái đổi sang `completed`, badge chuyển xanh, nút đổi thành ** Mở lại**.
 
-![Đánh dấu hoàn thành](docs/screenshots/11-ui-complete.png)
+<img width="1082" height="252" alt="image" src="https://github.com/user-attachments/assets/0e69581b-acbf-4d37-82a6-53711c448dc3" />
+<img width="1082" height="206" alt="{A6822CAD-FCE3-4221-BCFD-8069455FA94F}" src="https://github.com/user-attachments/assets/05ca2e92-2bf4-411b-85ad-c865f4c6badb" />
+
 
 **Cách 2 – Sửa chi tiết:**
 
@@ -128,8 +129,9 @@ Bấm ** Hoàn thành** trên card → trạng thái đổi sang `completed`, ba
 4. Bấm ** Lưu**.
 
 **Kết quả:** toast xanh *"Cập nhật thành công"*, card hiển thị dữ liệu mới.
+<img width="489" height="424" alt="{A5732E96-1791-40E1-A42D-EB31971F9947}" src="https://github.com/user-attachments/assets/c0eb0dc8-98a1-4316-886f-d87c8c1e8c94" />
 
-![Modal sửa](docs/screenshots/12-ui-edit-modal.png)
+<img width="1510" height="491" alt="image" src="https://github.com/user-attachments/assets/4f54ede7-ae71-4ab3-b145-b48bf1a88866" />
 
 ---
 
@@ -140,25 +142,13 @@ Bấm ** Hoàn thành** trên card → trạng thái đổi sang `completed`, ba
 
 **Kết quả:** toast xanh *"Đã xóa công việc"*, card biến mất, badge giảm số lượng.
 
-![Xác nhận xóa](docs/screenshots/13-ui-delete-confirm.png)
+<img width="484" height="155" alt="image" src="https://github.com/user-attachments/assets/a776b292-1edb-4d19-8035-7a7efb427ad9" />
+Xác nhận xoá
 
-![Sau khi xóa](docs/screenshots/14-ui-after-delete.png)
-
+<img width="1185" height="390" alt="image" src="https://github.com/user-attachments/assets/6fb7bde9-e694-495a-bbf7-cdd7e8947b88" />
+Sau khi xoá
 ---
 
-###  Test dữ liệu không hợp lệ
-
-Giao diện tự validate ở client (HTML5 `required`) và hiển thị lỗi từ server bằng toast đỏ.
-
-| Tình huống | Cách thử | Kết quả |
-|---|---|---|
-| Thiếu tiêu đề | Bỏ trống ô *Tiêu đề*, bấm Thêm | Trình duyệt chặn, hiện *"Please fill out this field"* |
-| Thiếu thời hạn | Bỏ trống ô *Thời hạn* | Trình duyệt chặn |
-| Lỗi từ server (priority sai) | Gọi API trực tiếp với dữ liệu sai | Toast đỏ hiện message từ server |
-
-![Toast lỗi](docs/screenshots/15-ui-error-toast.png)
-
----
 
 ###  Kiểm chứng dữ liệu trong MongoDB
 
@@ -170,7 +160,8 @@ irm http://localhost:5000/api/tasks
 
 Hoặc dùng **MongoDB Compass** → database `quanlycv` → collection `tasks`.
 
-![Dữ liệu trong MongoDB](docs/screenshots/21-mongodb-data.png)
+<img width="1864" height="625" alt="image" src="https://github.com/user-attachments/assets/5fde85d9-3445-4e3f-bc2d-b8888069dd8e" />
+
 
 ---
 
@@ -226,7 +217,8 @@ https://quanlycv.onrender.com/
 
 Giao diện web hiển thị giống hệt localhost, thao tác CRUD trực tiếp trên dữ liệu Atlas.
 
-![Giao diện production](docs/screenshots/54-prod-ui.png)
+<img width="1252" height="796" alt="{753CBF46-17C4-4E00-AD1F-5979D755BA01}" src="https://github.com/user-attachments/assets/6d5d84bc-90b8-4996-af70-6cc9beaf020a" />
+
 
 ---
 
