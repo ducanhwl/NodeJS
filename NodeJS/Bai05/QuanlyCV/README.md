@@ -13,9 +13,6 @@ Mỗi công việc gồm:
 
 ---
 
-
----
-
 ##  Danh sách API
 
 Base URL: `http://localhost:5000` (local) · `https://quanlycv.onrender.com` (production)
@@ -37,9 +34,9 @@ Base URL: `http://localhost:5000` (local) · `https://quanlycv.onrender.com` (pr
 
 ---
 
-## 4. Chạy trên máy cá nhân (localhost)
+##  Chạy trên máy cá nhân (localhost)
 
-### 4.1. Các lệnh thực hiện
+###  Các lệnh thực hiện
 
 ```powershell
 git clone https://github.com/ducanhwl/NodeJS.git
@@ -77,19 +74,19 @@ http://localhost:5000/
 ---
 
 
-## 5. Thao tác CRUD trực quan trên giao diện
+##  Thao tác CRUD trực quan trên giao diện
 
-### 5.1. CREATE – Thêm công việc
+###  CREATE – Thêm công việc
 
 **Thao tác:**
 
-1. Điền form **"Thêm công việc mới"**:
+ Điền form **"Thêm công việc mới"**:
    - Tiêu đề: `Học NodeJS`
    - Thời hạn: chọn ngày giờ
    - Ưu tiên: `Cao`
    - Trạng thái: `Chờ xử lý`
    - Mô tả: `Làm bài tập REST API`
-2. Bấm **➕ Thêm công việc**.
+ Bấm **➕ Thêm công việc**.
 
 **Kết quả:** toast xanh *"Tạo công việc thành công"*, card mới xuất hiện đầu danh sách, badge số lượng tăng.
 
@@ -99,7 +96,7 @@ http://localhost:5000/
 
 ---
 
-### 5.2. READ – Xem & lọc danh sách
+###  READ – Xem & lọc danh sách
 
 **Xem tất cả:** mặc định khi mở trang.
 
@@ -115,20 +112,20 @@ http://localhost:5000/
 
 ---
 
-### 5.3. UPDATE – Cập nhật công việc
+###  UPDATE – Cập nhật công việc
 
 **Cách 1 – Đánh dấu hoàn thành nhanh:**
 
-Bấm **✅ Hoàn thành** trên card → trạng thái đổi sang `completed`, badge chuyển xanh, nút đổi thành **↩️ Mở lại**.
+Bấm ** Hoàn thành** trên card → trạng thái đổi sang `completed`, badge chuyển xanh, nút đổi thành ** Mở lại**.
 
 ![Đánh dấu hoàn thành](docs/screenshots/11-ui-complete.png)
 
 **Cách 2 – Sửa chi tiết:**
 
-1. Bấm **✏️ Sửa** trên card.
+1. Bấm ** Sửa** trên card.
 2. Modal hiện ra với dữ liệu đã điền sẵn.
 3. Chỉnh sửa bất kỳ trường nào.
-4. Bấm **💾 Lưu**.
+4. Bấm ** Lưu**.
 
 **Kết quả:** toast xanh *"Cập nhật thành công"*, card hiển thị dữ liệu mới.
 
@@ -136,7 +133,7 @@ Bấm **✅ Hoàn thành** trên card → trạng thái đổi sang `completed`,
 
 ---
 
-### 5.4. DELETE – Xóa công việc
+###  DELETE – Xóa công việc
 
 1. Bấm **🗑️ Xóa** trên card.
 2. Hộp thoại xác nhận: *"Bạn có chắc muốn xóa công việc này?"* → **OK**.
@@ -149,7 +146,7 @@ Bấm **✅ Hoàn thành** trên card → trạng thái đổi sang `completed`,
 
 ---
 
-### 5.5. Test dữ liệu không hợp lệ
+###  Test dữ liệu không hợp lệ
 
 Giao diện tự validate ở client (HTML5 `required`) và hiển thị lỗi từ server bằng toast đỏ.
 
@@ -163,7 +160,7 @@ Giao diện tự validate ở client (HTML5 `required`) và hiển thị lỗi t
 
 ---
 
-### 5.6. Kiểm chứng dữ liệu trong MongoDB
+###  Kiểm chứng dữ liệu trong MongoDB
 
 Sau khi thao tác trên giao diện, dữ liệu được lưu thật trong MongoDB:
 
@@ -177,25 +174,10 @@ Hoặc dùng **MongoDB Compass** → database `quanlycv` → collection `tasks`.
 
 ---
 
-## 6. Triển khai trên free host
+##  Triển khai trên free host
 
-### 6.1. MongoDB Atlas (database miễn phí)
 
-1. Đăng ký tại [mongodb.com/cloud/atlas/register](https://www.mongodb.com/cloud/atlas/register).
-2. Tạo cluster **M0 Free** (region Singapore).
-3. **Database Access** → tạo user `quanlycv_user`, password chữ + số (ví dụ `QuanlyCV2026`).
-4. **Network Access** → thêm IP `0.0.0.0/0` (Allow from Anywhere).
-5. **Connect → Drivers → Node.js** → copy URI, thêm tên database `quanlycv`:
-
-```text
-mongodb+srv://quanlycv_user:QuanlyCV2026@cluster0.xxxxx.mongodb.net/quanlycv?retryWrites=true&w=majority
-```
-
-![Atlas cluster](docs/screenshots/32-atlas-create-cluster.png)
-
-![Atlas network access](docs/screenshots/34-atlas-network-access.png)
-
-### 6.2. Deploy lên Render
+###  Deploy lên Render
 
 1. Push code lên GitHub.
 2. Vào [render.com](https://render.com) → **New + → Web Service** → kết nối repo `NodeJS`.
@@ -216,10 +198,10 @@ mongodb+srv://quanlycv_user:QuanlyCV2026@cluster0.xxxxx.mongodb.net/quanlycv?ret
 
 | Key | Value |
 |---|---|
-| `MONGODB_URI` | Connection string Atlas ở bước 6.1 |
+| `MONGODB_URI` |mongodb://quanlycv:anh123456@ac-m1wf9am-shard-00-00.et80uce.mongodb.net:27017,ac-m1wf9am-shard-00-01.et80uce.mongodb.net:27017,ac-m1wf9am-shard-00-02.et80uce.mongodb.net:27017/?ssl=true&replicaSet=atlas-p3jvnk-shard-0&authSource=admin|
 | `NODE_ENV` | `production` |
 
-> ⚠️ **Không đặt `PORT`** – Render tự cấp.
+>  **Không đặt `PORT`** – Render tự cấp.
 
 5. Bấm **Create Web Service** → chờ build & deploy (~2 phút).
 
@@ -231,9 +213,10 @@ Log thành công:
 ==> Your service is live 🎉
 ```
 
-![Render deploy thành công](docs/screenshots/41-render-deploy-success.png)
+<img width="1797" height="840" alt="image" src="https://github.com/user-attachments/assets/0e981573-4c45-42d2-9e20-926a48fc09a6" />
 
-### 6.3. Truy cập giao diện trên production
+
+###  Truy cập giao diện trên production
 
 Mở trình duyệt:
 
@@ -245,11 +228,9 @@ Giao diện web hiển thị giống hệt localhost, thao tác CRUD trực ti�
 
 ![Giao diện production](docs/screenshots/54-prod-ui.png)
 
-> **Lưu ý Render free:** service ngủ sau ~15 phút không có request. Request đầu tiên mất 30–50 giây để đánh thức – chờ rồi refresh.
-
 ---
 
-## 7. Đường link ứng dụng đã triển khai
+##  Đường link ứng dụng đã triển khai
 
 | Mục đích | URL |
 |---|---|
@@ -266,48 +247,6 @@ Giao diện web hiển thị giống hệt localhost, thao tác CRUD trực ti�
 | **Repo GitHub** | `https://github.com/ducanhwl/NodeJS` |
 | **Ngày deploy** | 28/12/2026 |
 | **Trạng thái** | ✅ Live |
-
----
-
-## 8. Lỗi thường gặp
-
-| Lỗi | Nguyên nhân | Cách sửa |
-|---|---|---|
-| `ECONNREFUSED 127.0.0.1:27017` (Render) | Chưa set `MONGODB_URI` | Thêm biến môi trường trên Render |
-| `Could not connect to any servers` | Chưa whitelist IP Atlas | Network Access → `0.0.0.0/0` |
-| Giao diện trắng trơn | Chưa có `public/index.html` | Tạo đúng file trong thư mục `public/` |
-| `Cannot GET /` | Chưa thêm `express.static` | Kiểm tra `src/app.js` có `app.use(express.static(...))` |
-| Toast đỏ "Dữ liệu không hợp lệ" | Thiếu trường bắt buộc | Điền đủ `title` và `dueDate` |
-| Render free chậm lần đầu | Service ngủ sau 15 phút | Chờ 30–50 giây, refresh |
-| `Port already in use` | Đặt cứng `PORT` trên Render | Xóa biến `PORT` |
-
----
-
-## 9. Lệnh nhanh
-
-```powershell
-npm install                  # Cài dependencies
-cp .env.example .env         # Tạo file env
-npm run dev                  # Chạy local (nodemon)
-npm start                    # Chạy production
-
-git add .
-git commit -m "Update"
-git push origin main         # Render tự deploy
-```
-
----
-
-## Thông tin liên hệ
-
-| | |
-|---|---|
-| **Họ tên** | Nguyễn Văn A |
-| **MSSV** | 20xxxxxx |
-| **Lớp** | CDCNTT18B |
-| **Email** | nguyenvana@example.com |
-| **GitHub** | https://github.com/ducanhwl |
-| **Ngày hoàn thành** | 28/12/2026 |
 
 ---
 
