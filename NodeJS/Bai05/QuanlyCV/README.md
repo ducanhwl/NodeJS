@@ -134,9 +134,10 @@ Bấm ** Hoàn thành** trên card → trạng thái đổi sang `completed`, ba
 3. Chỉnh sửa bất kỳ trường nào.
 4. Bấm ** Lưu**.
 
-**Kết quả:** toast xanh *"Cập nhật thành công"*, card hiển thị dữ liệu mới.
-<img width="489" height="424" alt="{A5732E96-1791-40E1-A42D-EB31971F9947}" src="https://github.com/user-attachments/assets/c0eb0dc8-98a1-4316-886f-d87c8c1e8c94" />
 
+
+<img width="489" height="424" alt="{A5732E96-1791-40E1-A42D-EB31971F9947}" src="https://github.com/user-attachments/assets/c0eb0dc8-98a1-4316-886f-d87c8c1e8c94" />
+**Kết quả:** toast xanh *"Cập nhật thành công"*, card hiển thị dữ liệu mới.
 ---
 
 <img width="1510" height="491" alt="image" src="https://github.com/user-attachments/assets/4f54ede7-ae71-4ab3-b145-b48bf1a88866" />
