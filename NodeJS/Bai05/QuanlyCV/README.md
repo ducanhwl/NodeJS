@@ -143,10 +143,14 @@ Bấm ** Hoàn thành** trên card → trạng thái đổi sang `completed`, ba
 **Kết quả:** toast xanh *"Đã xóa công việc"*, card biến mất, badge giảm số lượng.
 
 <img width="484" height="155" alt="image" src="https://github.com/user-attachments/assets/a776b292-1edb-4d19-8035-7a7efb427ad9" />
+
+
 ---
 Xác nhận xoá
 ---
 <img width="1185" height="390" alt="image" src="https://github.com/user-attachments/assets/6fb7bde9-e694-495a-bbf7-cdd7e8947b88" />
+
+
 
 ---
 Sau khi xoá
