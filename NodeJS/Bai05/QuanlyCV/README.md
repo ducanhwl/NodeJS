@@ -60,7 +60,7 @@ Kết quả:
 <img width="433" height="86" alt="{B3CE8F50-7212-4F75-B590-399E199AC30A}" src="https://github.com/user-attachments/assets/0d092630-321c-43db-9231-8a3007350abd" />
 
 
-### 4.2. Mở giao diện web
+###  Mở giao diện web
 
 Trình duyệt:
 
@@ -107,6 +107,8 @@ http://localhost:5000/
 
 
 Lọc theo trạng thái
+
+---
 
 <img width="1151" height="380" alt="{C0E42C7F-9455-45A0-8306-520010328524}" src="https://github.com/user-attachments/assets/261c6d13-dc7b-40f9-850c-f351928fc973" />
 
